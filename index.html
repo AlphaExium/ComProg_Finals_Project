@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coffee shop sales analysis</title>
+  <meta name="description" content="One year of coffee shop sales (March 2024 to March 2025), analyzed with Python.">
+
+  <!-- Fonts: Fraunces (headings) + Plus Jakarta Sans (body). Falls back to
+       Georgia / system fonts if the user is offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== TOP BAR: logo slot + navigation ========== -->
+<div class="topbar">
+  <div class="topbar-inner">
+
+    <!-- LOGO SLOT
+         To add your logo, DELETE the <span class="slot-placeholder"> line and
+         put this in its place (adjust the path and the alt text):
+           <img src="images/logo.svg" alt="Group 8 logo">
+         The slot is 44px tall; the image scales to fit, keeping its shape. -->
+    <a class="logo-slot" href="#top" aria-label="Back to top">
+      <img src="design/logo.png" alt="Website logo">
+    </a>
+
+    <nav aria-label="Sections">
+      <a href="#data">1. The data</a>
+      <a href="#numbers">2. Headline numbers</a>
+      <a href="#eda">3. Exploring the data</a>
+      <a href="#analysis">4. Analysis</a>
+    </nav>
+
+  </div>
+</div>
+
+<!-- ========== HERO: title on the left, design slot on the right ========== -->
+<header class="hero">
+  <div>
+    <h1>Coffee shop sales analysis</h1>
+    <p>One year of sales (March 2024 to March 2025), analyzed with Python.</p>
+    <p>Data sourced from https://www.kaggle.com/datasets/reignrichard/coffee-store-sales</p>
+    <p>Data is licensed under CC0. Code of this website and the processing is licensed under the Unlicense.</p>
+  </div>
+
+  <!-- DESIGN SLOT (4:3 box: illustration, banner, photo, cup art…)
+       To use it, DELETE the <div class="slot-placeholder"> line and put this
+       in its place:
+         <img src="images/hero.png" alt="Describe the image">
+       The image is cropped to fill the box, so a 4:3 image (e.g. 1200x900)
+       shows in full. -->
+  <div class="art-slot">
+    <img src="design/Coffee.jpg" alt="A picture of some good coffee."></div>
+  </div>
+</header>
+
+<main>
+<section id="data">
+  <h2>1. Initial data checks and analysis</h2>
+  <h3>First five rows</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>date</th>
+      <th>datetime</th>
+      <th>hour_of_day</th>
+      <th>cash_type</th>
+      <th>card</th>
+      <th>money</th>
+      <th>coffee_name</th>
+      <th>Time_of_Day</th>
+      <th>Weekday</th>
+      <th>Month_name</th>
+      <th>Weekdaysort</th>
+      <th>Monthsort</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-03-01</td>
+      <td>2024-03-01 10:15:50.520</td>
+      <td>10</td>
+      <td>card</td>
+      <td>ANON-0000-0000-0001</td>
+      <td>38.7</td>
+      <td>Latte</td>
+      <td>Morning</td>
+      <td>Fri</td>
+      <td>Mar</td>
+      <td>5</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>2024-03-01</td>
+      <td>2024-03-01 12:19:22.539</td>
+      <td>12</td>
+      <td>card</td>
+      <td>ANON-0000-0000-0002</td>
+      <td>38.7</td>
+      <td>Hot Chocolate</td>
+      <td>Afternoon</td>
+      <td>Fri</td>
+      <td>Mar</td>
+      <td>5</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>2024-03-01</td>
+      <td>2024-03-01 12:20:18.089</td>
+      <td>12</td>
+      <td>card</td>
+      <td>ANON-0000-0000-0002</td>
+      <td>38.7</td>
+      <td>Hot Chocolate</td>
+      <td>Afternoon</td>
+      <td>Fri</td>
+      <td>Mar</td>
+      <td>5</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>2024-03-01</td>
+      <td>2024-03-01 13:46:33.006</td>
+      <td>13</td>
+      <td>card</td>
+      <td>ANON-0000-0000-0003</td>
+      <td>28.9</td>
+      <td>Americano</td>
+      <td>Afternoon</td>
+      <td>Fri</td>
+      <td>Mar</td>
+      <td>5</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>2024-03-01</td>
+      <td>2024-03-01 13:48:14.626</td>
+      <td>13</td>
+      <td>card</td>
+      <td>ANON-0000-0000-0004</td>
+      <td>38.7</td>
+      <td>Latte</td>
+      <td>Afternoon</td>
+      <td>Fri</td>
+      <td>Mar</td>
+      <td>5</td>
+      <td>3</td>
+    </tr>
+  </tbody>
+</table></div>
+  <h3>Columns</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Column</th>
+      <th>Type</th>
+      <th>Non-null</th>
+      <th>Missing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>date</td>
+      <td>date / time</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>datetime</td>
+      <td>date / time</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>hour_of_day</td>
+      <td>whole number</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>cash_type</td>
+      <td>text</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>card</td>
+      <td>text</td>
+      <td>3547</td>
+      <td>89</td>
+    </tr>
+    <tr>
+      <td>money</td>
+      <td>decimal</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>coffee_name</td>
+      <td>text</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Time_of_Day</td>
+      <td>text</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Weekday</td>
+      <td>text</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Month_name</td>
+      <td>text</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Weekdaysort</td>
+      <td>whole number</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Monthsort</td>
+      <td>whole number</td>
+      <td>3636</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table></div>
+  <h3>Checks</h3>
+  <ul>
+    <li><strong>0</strong> duplicate rows.</li>
+    <li><strong>89</strong> blank card entries, exactly matching the 89 cash sales, so nothing is missing by mistake.</li>
+  </ul>
+</section>
+
+<section id="numbers">
+  <h2>2. Headline Numbers and KPIs</h2>
+  <ul class="kpis">
+    <li><strong>115,432</strong> total revenue</li>
+    <li><strong>3,636</strong> total sales</li>
+    <li><strong>31.75</strong> average sale</li>
+    <li><strong>381</strong> trading days</li>
+    <li><strong>2.4%</strong> paid in cash</li>
+  </ul>
+</section>
+
+<section id="eda">
+  <h2>3. EDA and EDA Plotting</h2>
+  <h3>Price ranges per drink</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Drink</th>
+      <th>Lowest price</th>
+      <th>Highest price</th>
+      <th>Different prices</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Americano</td>
+      <td>23.0</td>
+      <td>30.0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Americano with Milk</td>
+      <td>27.9</td>
+      <td>35.0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Cappuccino</td>
+      <td>32.8</td>
+      <td>40.0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Cocoa</td>
+      <td>32.8</td>
+      <td>40.0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Cortado</td>
+      <td>23.0</td>
+      <td>30.0</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Espresso</td>
+      <td>18.1</td>
+      <td>25.0</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Hot Chocolate</td>
+      <td>32.8</td>
+      <td>40.0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Latte</td>
+      <td>32.8</td>
+      <td>40.0</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table></div>
+  <p>Each drink has only 5 or 6 different prices, so the amount works like a price list.</p>
+  <h3>Sale amounts</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Sales</th>
+      <th>Mean</th>
+      <th>Std. dev.</th>
+      <th>Min</th>
+      <th>25%</th>
+      <th>Median</th>
+      <th>75%</th>
+      <th>Max</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3,636</td>
+      <td>31.75</td>
+      <td>4.92</td>
+      <td>18.12</td>
+      <td>27.92</td>
+      <td>32.82</td>
+      <td>35.76</td>
+      <td>40.00</td>
+    </tr>
+  </tbody>
+</table></div>
+  <div class="charts">
+    <figure><img src="charts/c_sales_hist.svg" alt="Histogram of sale amounts"><figcaption>Sale amounts run from 18.12 to 40.00; the median is 32.82.</figcaption></figure>
+    <figure><img src="charts/c_drink_counts.svg" alt="Bar chart of sales per drink"><figcaption>Americano with Milk sells the most cups (824); Espresso sells the fewest (134).</figcaption></figure>
+    <figure><img src="charts/c_weekday_hour.svg" alt="Heatmap of sales by weekday and hour of day"><figcaption>The busiest slot is Sat at 11:00 (57 sales).</figcaption></figure>
+  </div>
+</section>
+
+<section id="analysis">
+  <h2>4. Analysis</h2>
+  <h3>Revenue by month</h3>
+  <p>The data ends on March 23, so the last month is incomplete. Revenue per trading day compares months fairly.</p>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Month</th>
+      <th>Revenue</th>
+      <th>Trading days</th>
+      <th>Revenue per day</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2024-03</td>
+      <td>7,050</td>
+      <td>31</td>
+      <td>227</td>
+    </tr>
+    <tr>
+      <td>2024-04</td>
+      <td>6,721</td>
+      <td>30</td>
+      <td>224</td>
+    </tr>
+    <tr>
+      <td>2024-05</td>
+      <td>9,063</td>
+      <td>28</td>
+      <td>324</td>
+    </tr>
+    <tr>
+      <td>2024-06</td>
+      <td>7,759</td>
+      <td>30</td>
+      <td>259</td>
+    </tr>
+    <tr>
+      <td>2024-07</td>
+      <td>6,916</td>
+      <td>31</td>
+      <td>223</td>
+    </tr>
+    <tr>
+      <td>2024-08</td>
+      <td>7,614</td>
+      <td>31</td>
+      <td>246</td>
+    </tr>
+    <tr>
+      <td>2024-09</td>
+      <td>9,989</td>
+      <td>30</td>
+      <td>333</td>
+    </tr>
+    <tr>
+      <td>2024-10</td>
+      <td>13,891</td>
+      <td>31</td>
+      <td>448</td>
+    </tr>
+    <tr>
+      <td>2024-11</td>
+      <td>8,591</td>
+      <td>29</td>
+      <td>296</td>
+    </tr>
+    <tr>
+      <td>2024-12</td>
+      <td>8,238</td>
+      <td>31</td>
+      <td>266</td>
+    </tr>
+    <tr>
+      <td>2025-01</td>
+      <td>6,399</td>
+      <td>28</td>
+      <td>229</td>
+    </tr>
+    <tr>
+      <td>2025-02</td>
+      <td>13,215</td>
+      <td>28</td>
+      <td>472</td>
+    </tr>
+    <tr>
+      <td>2025-03</td>
+      <td>9,986</td>
+      <td>23</td>
+      <td>434</td>
+    </tr>
+  </tbody>
+</table></div>
+  <h3>Revenue by drink</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Drink</th>
+      <th>Revenue</th>
+      <th>Cups sold</th>
+      <th>Share of revenue</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Latte</td>
+      <td>27,866</td>
+      <td>782</td>
+      <td>24.1%</td>
+    </tr>
+    <tr>
+      <td>Americano with Milk</td>
+      <td>25,269</td>
+      <td>824</td>
+      <td>21.9%</td>
+    </tr>
+    <tr>
+      <td>Cappuccino</td>
+      <td>18,034</td>
+      <td>501</td>
+      <td>15.6%</td>
+    </tr>
+    <tr>
+      <td>Americano</td>
+      <td>15,062</td>
+      <td>578</td>
+      <td>13.0%</td>
+    </tr>
+    <tr>
+      <td>Hot Chocolate</td>
+      <td>10,172</td>
+      <td>282</td>
+      <td>8.8%</td>
+    </tr>
+    <tr>
+      <td>Cocoa</td>
+      <td>8,678</td>
+      <td>243</td>
+      <td>7.5%</td>
+    </tr>
+    <tr>
+      <td>Cortado</td>
+      <td>7,535</td>
+      <td>292</td>
+      <td>6.5%</td>
+    </tr>
+    <tr>
+      <td>Espresso</td>
+      <td>2,814</td>
+      <td>134</td>
+      <td>2.4%</td>
+    </tr>
+  </tbody>
+</table></div>
+  <h3>Sales per hour</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Hour of day</th>
+      <th>Sales</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>6</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>91</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>235</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>247</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>349</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>294</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>249</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>227</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>228</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>245</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>282</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>245</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>220</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>235</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>171</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>197</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>116</td>
+    </tr>
+  </tbody>
+</table></div>
+  <h3>Revenue by weekday</h3>
+  <div class="scroll"><table class="data-table">
+  <thead>
+    <tr>
+      <th>Weekday</th>
+      <th>Revenue</th>
+      <th>Trading days</th>
+      <th>Revenue per day</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Mon</td>
+      <td>17,925</td>
+      <td>55</td>
+      <td>326</td>
+    </tr>
+    <tr>
+      <td>Tue</td>
+      <td>18,637</td>
+      <td>55</td>
+      <td>339</td>
+    </tr>
+    <tr>
+      <td>Wed</td>
+      <td>16,093</td>
+      <td>52</td>
+      <td>309</td>
+    </tr>
+    <tr>
+      <td>Thu</td>
+      <td>16,477</td>
+      <td>54</td>
+      <td>305</td>
+    </tr>
+    <tr>
+      <td>Fri</td>
+      <td>17,258</td>
+      <td>56</td>
+      <td>308</td>
+    </tr>
+    <tr>
+      <td>Sat</td>
+      <td>15,183</td>
+      <td>55</td>
+      <td>276</td>
+    </tr>
+    <tr>
+      <td>Sun</td>
+      <td>13,858</td>
+      <td>54</td>
+      <td>257</td>
+    </tr>
+  </tbody>
+</table></div>
+  <h3>Charts</h3>
+  <div class="charts">
+    <figure><img src="charts/c_monthly_revenue.svg" alt="Line chart of revenue per trading day by month"><figcaption>Revenue is per trading day, so the incomplete last month compares fairly.</figcaption></figure>
+    <figure><img src="charts/c_revenue_by_product.svg" alt="Bar chart of revenue by drink"><figcaption>Latte earns the most revenue (24% of the total).</figcaption></figure>
+    <figure><img src="charts/c_sales_by_day_hour.svg" alt="Bar chart of sales by hour of day"><figcaption>Sales peak at 10:00 (349 sales over the period).</figcaption></figure>
+    <figure><img src="charts/c_revenue_per_day_by_weekday.svg" alt="Bar chart of revenue per day by weekday"><figcaption>Tue is the best weekday and Sun the slowest, by revenue per trading day.</figcaption></figure>
+  </div>
+
+</section>
+</main>
+
+</body>
+</html>
+
